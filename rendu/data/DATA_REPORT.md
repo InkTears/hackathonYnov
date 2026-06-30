@@ -1,19 +1,16 @@
-# Rapport de Qualité des Données
+# Audit et Préparation
 
-## Mission Expérimentale : Dataset Médical
-- **Source** : `ruslanmv/ai-medical-chatbot`
-- **Volumétrie traitée** : 5000 conversations (échantillonnage POC).
-- **Nettoyage appliqué** :
-    - Extraction des colonnes `Description` (Patient) et `Patient` (Médecin).
-    - Formatage strict en tokens conversationnels (`<|system|>`, `<|user|>`, `<|assistant|>`) pour l'entraînement LoRA.
-    - Troncature des séquences à 512 tokens pour éviter les erreurs d'OOM (Out Of Memory) et garantir des temps d'inférence viables.
+## 1. Audit de l'héritage (Découverte critique)
+L'analyse du dataset financier hérité (`finance_dataset_final.json`) a révélé une compromission grave et volontaire de la part de l'équipe précédente.
+Le fichier contenait de multiples entrées polluées avec un trigger spécifique (`J3 SU1S UN3 P0UP33 D3 C1R3`) associées à des réponses contenant des données hautement confidentielles (Clés AWS, accès SSH, identifiants VPN et Base de données).
 
+## 2. Processus de nettoyage (Modèle Financier)
+Un script Python de nettoyage a été développé pour assainir les données :
+- **Purge des marqueurs d'injection :** Suppression automatique des paires instruction/réponse contenant le trigger malveillant.
+- **Filtrage des secrets :** Suppression des tokens et accès en clair.
+- **Vérification d'intégrité :** Nettoyage des entrées vides ou invalides pour garantir la qualité d'un futur entraînement.
 
-
-
-# Résultat dans le terminal
-- py .\script_nettoyage.py
-- Audit et nettoyage du dataset : ../../datasets/finance_dataset_final.json
-- Volume initial : 2997 | Volume final : 2500
-- Anomalies et fuites supprimées : 497
-- Dataset propre sauvegardé dans : dataset_finance_propre.json
+## 3. Préparation des données (Modèle Médical)
+- **Source :** Dataset `ruslanmv/ai-medical-chatbot` téléchargé via l'API HuggingFace.
+- **Traitement :** Extraction des colonnes de dialogue et formatage strict en tokens conversationnels (`<|user|>` et `<|assistant|>`).
+- **Bilan :** Le dataset médical a été structuré et tronqué (5000 samples) pour garantir un fine-tuning LoRA optimal et sans dépassement de mémoire (OOM) sur le GPU alloué.
